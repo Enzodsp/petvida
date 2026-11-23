@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+﻿import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -239,10 +239,10 @@ const CLINICAS_LOCAIS_PALMAS_PR = [
   },
   {
     id: 'palmas-agroveter',
-    nome: 'Agroveter Clínica e Agropecuária',
+    nome: 'Agroveter Clínica e AgropecuÃ¡ria',
     tipo: 'Clínica Veterinária',
     status: 'Consulte horário',
-    endereco: 'Av. Gov. Pedro V. P. de Souza, 1787 - Lagoão, Palmas - PR',
+    endereco: 'Av. Gov. Pedro V. P. de Souza, 1787 - LagoÃ£o, Palmas - PR',
     latitude: -26.4765,
     longitude: -51.9942,
   },
@@ -518,7 +518,7 @@ export default function MapScreen() {
             />
           </View>
           <Text variant="titleLarge" style={styles.permissionTitle}>
-            GPS indisponível
+            GPS indisponí­vel
           </Text>
           <Text variant="bodyMedium" style={styles.permissionDescription}>
             {erroGps || 'Não foi possível localizar sua posição atual.'}
@@ -570,7 +570,7 @@ export default function MapScreen() {
             title={clinica.nome}
             description={clinica.tipo}
             pinColor={
-              clinica.tipo === 'Clínica Veterinária' ? '#0D9488' : '#F59E0B'
+              clinica.tipo === 'ClÃ­nica VeterinÃ¡ria' ? '#0D9488' : '#F59E0B'
             }
             onPress={(e) => {
               e.stopPropagation();
@@ -587,7 +587,7 @@ export default function MapScreen() {
       >
         <View style={styles.searchWrapper}>
           <Searchbar
-            placeholder="Buscar clínicas ou pet shops..."
+            placeholder="Buscar clÃ­nicas ou pet shops..."
             value={busca}
             onChangeText={setBusca}
             style={styles.searchBar}
@@ -601,7 +601,7 @@ export default function MapScreen() {
               <View style={styles.loadingPill}>
                 <ActivityIndicator size={14} color="#0D9488" />
                 <Text variant="labelSmall" style={styles.loadingPillText}>
-                  Buscando locais próximos...
+                  Buscando locais prÃ³ximos...
                 </Text>
               </View>
             ) : (
@@ -660,7 +660,7 @@ export default function MapScreen() {
               <View style={styles.typePill}>
                 <MaterialCommunityIcons
                   name={
-                    clinicaSelecionada.tipo === 'Clínica Veterinária'
+                    clinicaSelecionada.tipo === 'ClÃ­nica VeterinÃ¡ria'
                       ? 'hospital-building'
                       : 'storefront-outline'
                   }
