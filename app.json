@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "PetVida",
+    "slug": "petvida",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "petvida",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.petvida.app",
+      "icon": "./assets/expo.icon",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "O PetVida precisa acessar sua câmera para fotografar seus pets e os comprovantes de vacinação.",
+        "NSPhotoLibraryUsageDescription": "O PetVida precisa acessar sua galeria para selecionar fotos dos seus pets e comprovantes de vacinação.",
+        "NSLocationWhenInUseUsageDescription": "O PetVida precisa da sua localização para encontrar clínicas veterinárias e pet shops próximos a você."
+      }
+    },
+    "android": {
+      "package": "com.petvida.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#CCFBF1",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0D9488",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O PetVida precisa acessar sua galeria para selecionar fotos dos seus pets e comprovantes de vacinação.",
+          "cameraPermission": "O PetVida precisa acessar sua câmera para fotografar seus pets e os comprovantes de vacinação."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O PetVida precisa da sua localização para encontrar clínicas veterinárias e pet shops próximos a você."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0D9488"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
