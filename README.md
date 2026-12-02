@@ -99,3 +99,7 @@ Para gerar o arquivo `.apk` de entrega usando o perfil `preview` configurado em 
 npx eas-cli@latest login
 npx eas-cli@latest build -p android --profile preview
 ```
+
+## 📄 Documentação do Projeto
+
+- [Projeto de Sistema - PetVida (PDF)](<./docs/Projeto de Sistema - PetVida.pdf>)
