@@ -25,7 +25,7 @@ import {
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
-import { salvarImagemLocal } from '../services/armazenamentoService';
+import { excluirImagem, uploadImagem } from '../services/armazenamentoService';
 import { atualizarPerfil } from '../services/authService';
 import { listarPets } from '../services/petService';
 import { listarVacinasDoUsuario } from '../services/vacinaService';
@@ -181,15 +181,20 @@ export default function ProfileScreen() {
 
     setSalvandoPerfil(true);
     try {
+      const fotoAnterior = fotoTutor;
       let fotoFinal = fotoEdicao;
       if (fotoAlterada && fotoEdicao) {
-        fotoFinal = await salvarImagemLocal(fotoEdicao, 'pets');
+        fotoFinal = await uploadImagem(fotoEdicao, 'perfis');
       }
 
       await atualizarPerfil({
         nome: nomeLimpo,
         fotoUrl: fotoFinal ?? null,
       });
+
+      if (fotoAlterada && fotoAnterior && fotoAnterior !== fotoFinal) {
+        await excluirImagem(fotoAnterior);
+      }
 
       await refreshUser();
       setDialogEditarVisivel(false);

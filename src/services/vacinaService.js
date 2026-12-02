@@ -17,7 +17,7 @@ import {
   calcularStatusVacina,
   converterParaData,
 } from '../utils/statusVacina';
-import { excluirImagemLocal } from './armazenamentoService';
+import { excluirImagem } from './armazenamentoService';
 
 const vacinasCollection = collection(db, 'vacinas').withConverter(
   firebaseConverter(Vacina)
@@ -221,7 +221,7 @@ export async function atualizarVacina(id, dados, usuarioId) {
       comprovanteAnterior &&
       comprovanteAnterior !== dados.comprovanteUrl
     ) {
-      await excluirImagemLocal(comprovanteAnterior);
+      await excluirImagem(comprovanteAnterior);
     }
 
     return vacinaAtualizada;
@@ -244,7 +244,7 @@ export async function excluirVacina(id, usuarioId) {
   try {
     await deleteDoc(doc(vacinasCollection, id));
     if (vacina.comprovanteUrl) {
-      await excluirImagemLocal(vacina.comprovanteUrl);
+      await excluirImagem(vacina.comprovanteUrl);
     }
   } catch (error) {
     if (error instanceof Error) {

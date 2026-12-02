@@ -27,7 +27,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LoadingState from '../components/EstadoCarregamento';
 import { useAuth } from '../contexts/AuthContext';
-import { salvarImagemLocal } from '../services/armazenamentoService';
+import { uploadImagem } from '../services/armazenamentoService';
 import {
   atualizarPet,
   buscarPetPorId,
@@ -202,7 +202,7 @@ export default function PetFormScreen() {
     try {
       let fotoFinal = fotoUri;
       if (fotoFoiAlterada && fotoUri) {
-        fotoFinal = await salvarImagemLocal(fotoUri, 'pets');
+        fotoFinal = await uploadImagem(fotoUri, 'pets');
       }
 
       const payload = {

@@ -1,23 +1,10 @@
 ﻿import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Linking,
-  Platform,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import MapView, { Marker, UrlTile } from 'react-native-maps';
-import {
-  ActivityIndicator,
-  Button,
-  IconButton,
-  Searchbar,
-  Surface,
-  Text,
-} from 'react-native-paper';
+import { Linking, Platform, StyleSheet, TouchableOpacity, View, } from 'react-native';
+import { ActivityIndicator, Button, IconButton, Searchbar, Surface, Text, } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
 import LoadingState from '../components/EstadoCarregamento';
 
 function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
@@ -239,10 +226,10 @@ const CLINICAS_LOCAIS_PALMAS_PR = [
   },
   {
     id: 'palmas-agroveter',
-    nome: 'Agroveter Clínica e AgropecuÃ¡ria',
+    nome: 'Agroveter Clínica e Agropecuária',
     tipo: 'Clínica Veterinária',
     status: 'Consulte horário',
-    endereco: 'Av. Gov. Pedro V. P. de Souza, 1787 - LagoÃ£o, Palmas - PR',
+    endereco: 'Av. Gov. Pedro V. P. de Souza, 1787 - Lagoão, Palmas - PR',
     latitude: -26.4765,
     longitude: -51.9942,
   },
@@ -389,29 +376,125 @@ export default function MapScreen() {
       .sort((a, b) => a.distanciaKm - b.distanciaKm);
   }, [clinicas, busca, localizacao]);
 
-  const handleCentralizarGps = () => {
-    if (!localizacao || !mapRef.current) return;
-    mapRef.current.animateToRegion(
-      {
-        latitude: localizacao.latitude,
-        longitude: localizacao.longitude,
-        latitudeDelta: 0.025,
-        longitudeDelta: 0.025,
-      },
-      500
+  const [mapaPronto, setMapaPronto] = useState(false);
+
+  const htmlMapa = useMemo(() => {
+    if (!localizacao) return '';
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; background: #F8FAFC; }
+    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.7; }
+    .user-dot {
+      width: 16px; height: 16px; background: #2563EB; border: 3px solid #FFFFFF;
+      border-radius: 50%; box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25);
+    }
+    .pin-marker {
+      width: 28px; height: 28px; border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg); border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pin-dot {
+      width: 9px; height: 9px; background: #FFFFFF; border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    var map = L.map('map', { zoomControl: false }).setView([${localizacao.latitude}, ${localizacao.longitude}], 15);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '&copy; Esri'
+    }).addTo(map);
+
+    var userIcon = L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+    L.marker([${localizacao.latitude}, ${localizacao.longitude}], { icon: userIcon, interactive: false }).addTo(map);
+
+    var markersLayer = L.layerGroup().addTo(map);
+
+    map.on('click', function() {
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'CLEAR_SELECTION' }));
+      }
+    });
+
+    window.updateMarkers = function(list) {
+      markersLayer.clearLayers();
+      list.forEach(function(item) {
+        var color = item.tipo === 'Clínica Veterinária' ? '#0D9488' : '#F59E0B';
+        var icon = L.divIcon({
+          className: '',
+          html: '<div class="pin-marker" style="background:' + color + ';"><div class="pin-dot"></div></div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 28]
+        });
+        var m = L.marker([item.latitude, item.longitude], { icon: icon }).addTo(markersLayer);
+        m.on('click', function(e) {
+          L.DomEvent.stopPropagation(e);
+          map.flyTo([item.latitude, item.longitude], 16, { duration: 0.45 });
+          if (window.ReactNativeWebView) {
+            window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'SELECT_CLINIC', id: item.id }));
+          }
+        });
+      });
+    };
+
+    window.centerMap = function(lat, lng, zoom) {
+      map.flyTo([lat, lng], zoom || 15, { duration: 0.5 });
+    };
+
+    if (window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'MAP_READY' }));
+    }
+  </script>
+</body>
+</html>`;
+  }, [localizacao]);
+
+  useEffect(() => {
+    if (!mapaPronto || !mapRef.current) return;
+    const dadosSeguros = JSON.stringify(
+      clinicasFiltradas.map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        tipo: c.tipo,
+        latitude: c.latitude,
+        longitude: c.longitude,
+      }))
     );
+    mapRef.current.injectJavaScript(
+      `window.updateMarkers && window.updateMarkers(${dadosSeguros}); true;`
+    );
+  }, [clinicasFiltradas, mapaPronto]);
+
+  const handleWebViewMessage = (event) => {
+    try {
+      const payload = JSON.parse(event.nativeEvent.data);
+      if (payload.type === 'MAP_READY') {
+        setMapaPronto(true);
+      } else if (payload.type === 'CLEAR_SELECTION') {
+        setClinicaSelecionada(null);
+      } else if (payload.type === 'SELECT_CLINIC') {
+        const encontrada = clinicasFiltradas.find((c) => c.id === payload.id);
+        if (encontrada) {
+          setClinicaSelecionada(encontrada);
+        }
+      }
+    } catch {
+      // Ignora mensagens inválidas
+    }
   };
 
-  const handleSelecionarClinica = (clinica) => {
-    setClinicaSelecionada(clinica);
-    mapRef.current?.animateToRegion(
-      {
-        latitude: clinica.latitude,
-        longitude: clinica.longitude,
-        latitudeDelta: 0.018,
-        longitudeDelta: 0.018,
-      },
-      450
+  const handleCentralizarGps = () => {
+    if (!localizacao || !mapRef.current) return;
+    mapRef.current.injectJavaScript(
+      `window.centerMap && window.centerMap(${localizacao.latitude}, ${localizacao.longitude}, 15); true;`
     );
   };
 
@@ -539,46 +622,16 @@ export default function MapScreen() {
 
   return (
     <View style={styles.container}>
-      <MapView
+      <WebView
         ref={mapRef}
         style={styles.map}
-        mapType={Platform.OS === 'android' ? 'none' : 'standard'}
-        showsUserLocation
-        showsMyLocationButton={false}
-        initialRegion={{
-          latitude: localizacao.latitude,
-          longitude: localizacao.longitude,
-          latitudeDelta: 0.025,
-          longitudeDelta: 0.025,
-        }}
-        onPress={() => setClinicaSelecionada(null)}
-      >
-        {Platform.OS === 'android' ? (
-          <UrlTile
-            urlTemplate="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-            maximumZ={19}
-            flipY={false}
-          />
-        ) : null}
-        {clinicasFiltradas.map((clinica) => (
-          <Marker
-            key={clinica.id}
-            coordinate={{
-              latitude: clinica.latitude,
-              longitude: clinica.longitude,
-            }}
-            title={clinica.nome}
-            description={clinica.tipo}
-            pinColor={
-              clinica.tipo === 'ClÃ­nica VeterinÃ¡ria' ? '#0D9488' : '#F59E0B'
-            }
-            onPress={(e) => {
-              e.stopPropagation();
-              handleSelecionarClinica(clinica);
-            }}
-          />
-        ))}
-      </MapView>
+        originWhitelist={['*']}
+        source={{ html: htmlMapa }}
+        onMessage={handleWebViewMessage}
+        javaScriptEnabled
+        domStorageEnabled
+        scrollEnabled={false}
+      />
 
       <SafeAreaView
         style={styles.topOverlay}
@@ -587,7 +640,7 @@ export default function MapScreen() {
       >
         <View style={styles.searchWrapper}>
           <Searchbar
-            placeholder="Buscar clÃ­nicas ou pet shops..."
+            placeholder="Buscar clínicas ou pet shops..."
             value={busca}
             onChangeText={setBusca}
             style={styles.searchBar}
@@ -601,7 +654,7 @@ export default function MapScreen() {
               <View style={styles.loadingPill}>
                 <ActivityIndicator size={14} color="#0D9488" />
                 <Text variant="labelSmall" style={styles.loadingPillText}>
-                  Buscando locais prÃ³ximos...
+                  Buscando locais próximos...
                 </Text>
               </View>
             ) : (
@@ -660,7 +713,7 @@ export default function MapScreen() {
               <View style={styles.typePill}>
                 <MaterialCommunityIcons
                   name={
-                    clinicaSelecionada.tipo === 'ClÃ­nica VeterinÃ¡ria'
+                    clinicaSelecionada.tipo === 'Clínica Veterinária'
                       ? 'hospital-building'
                       : 'storefront-outline'
                   }

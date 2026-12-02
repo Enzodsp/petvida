@@ -12,10 +12,11 @@ const isNewApp = getApps().length === 0;
 
 export const app = isNewApp ? initializeApp(firebaseConfig) : getApp();
 
-export const auth = isNewApp
-  ? initializeAuth(app, {
-      persistence: getReactNativePersistence(AsyncStorage),
-    })
-  : getAuth(app);
+export const auth =
+  isNewApp && typeof getReactNativePersistence === 'function'
+    ? initializeAuth(app, {
+        persistence: getReactNativePersistence(AsyncStorage),
+      })
+    : getAuth(app);
 
 export const db = getFirestore(app);

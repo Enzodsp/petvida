@@ -15,7 +15,7 @@ import { Cuidado } from '../models/Cuidado';
 import { Pet } from '../models/Pet';
 import { Vacina } from '../models/Vacina';
 import { converterParaData } from '../utils/statusVacina';
-import { excluirImagemLocal } from './armazenamentoService';
+import { excluirImagem } from './armazenamentoService';
 
 const petsCollection = collection(db, 'pets').withConverter(
   firebaseConverter(Pet)
@@ -159,7 +159,7 @@ export async function atualizarPet(id, dados, usuarioId) {
       fotoAnterior &&
       fotoAnterior !== dados.fotoUrl
     ) {
-      await excluirImagemLocal(fotoAnterior);
+      await excluirImagem(fotoAnterior);
     }
 
     return petAtualizado;
@@ -217,7 +217,7 @@ export async function excluirPet(id, usuarioId) {
     await batch.commit();
 
     await Promise.all(
-      arquivosParaExcluir.map((uri) => excluirImagemLocal(uri))
+      arquivosParaExcluir.map((uri) => excluirImagem(uri))
     );
   } catch (error) {
     if (error instanceof Error) {

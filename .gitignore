@@ -37,6 +37,9 @@ yarn-error.*
 # Firebase credentials
 src/config/firebase-credentials.ts
 
+# Supabase credentials
+src/config/supabase-credentials.js
+
 # typescript
 *.tsbuildinfo
 

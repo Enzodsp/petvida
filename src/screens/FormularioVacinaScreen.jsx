@@ -27,7 +27,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LoadingState from '../components/EstadoCarregamento';
 import { useAuth } from '../contexts/AuthContext';
-import { salvarImagemLocal } from '../services/armazenamentoService';
+import { uploadImagem } from '../services/armazenamentoService';
 import { buscarPetPorId } from '../services/petService';
 import {
   atualizarVacina,
@@ -245,7 +245,7 @@ export default function VaccineFormScreen() {
     try {
       let comprovanteFinal = comprovanteUri;
       if (comprovanteFoiAlterado && comprovanteUri) {
-        comprovanteFinal = await salvarImagemLocal(
+        comprovanteFinal = await uploadImagem(
           comprovanteUri,
           'comprovantes'
         );
