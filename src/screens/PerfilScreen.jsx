@@ -1,8 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -19,7 +17,6 @@ import {
   Divider,
   Portal,
   Surface,
-  Switch,
   Text,
   TextInput,
 } from 'react-native-paper';
@@ -30,8 +27,6 @@ import { atualizarPerfil } from '../services/authService';
 import { listarPets } from '../services/petService';
 import { listarVacinasDoUsuario } from '../services/vacinaService';
 import { calcularStatusVacina } from '../utils/statusVacina';
-
-const CHAVE_NOTIFICACOES = '@petvida:notificacoes_vacinas';
 
 function obterIniciais(nomeCompleto) {
   if (!nomeCompleto || !nomeCompleto.trim()) return 'PV';
@@ -58,7 +53,6 @@ export default function ProfileScreen() {
 
   const [statusCamera, setStatusCamera] = useState('undetermined');
   const [statusGps, setStatusGps] = useState('undetermined');
-  const [notificacoesAtivas, setNotificacoesAtivas] = useState(false);
 
   const [dialogEditarVisivel, setDialogEditarVisivel] = useState(false);
   const [nomeEdicao, setNomeEdicao] = useState('');
@@ -86,15 +80,12 @@ export default function ProfileScreen() {
     if (!user?.uid) return;
 
     try {
-      const [pets, vacinas, camPerm, gpsPerm, notifPerm, prefSalva] =
-        await Promise.all([
-          listarPets(user.uid),
-          listarVacinasDoUsuario(user.uid),
-          ImagePicker.getCameraPermissionsAsync(),
-          Location.getForegroundPermissionsAsync(),
-          Notifications.getPermissionsAsync(),
-          AsyncStorage.getItem(CHAVE_NOTIFICACOES),
-        ]);
+      const [pets, vacinas, camPerm, gpsPerm] = await Promise.all([
+        listarPets(user.uid),
+        listarVacinasDoUsuario(user.uid),
+        ImagePicker.getCameraPermissionsAsync(),
+        Location.getForegroundPermissionsAsync(),
+      ]);
 
       setTotalPets(pets.length);
       const emDia = vacinas.filter(
@@ -104,13 +95,6 @@ export default function ProfileScreen() {
 
       setStatusCamera(camPerm?.status || 'undetermined');
       setStatusGps(gpsPerm?.status || 'undetermined');
-
-      const permitidoNotif = Boolean(notifPerm?.granted);
-      if (prefSalva === null) {
-        setNotificacoesAtivas(permitidoNotif);
-      } else {
-        setNotificacoesAtivas(prefSalva === 'true' && permitidoNotif);
-      }
     } catch {
       // Mantém os últimos valores conhecidos em caso de erro temporário
     }
@@ -229,42 +213,6 @@ export default function ProfileScreen() {
       });
     } finally {
       setEnviandoSenha(false);
-    }
-  };
-
-  const handleToggleNotificacoes = async (valor) => {
-    if (!valor) {
-      setNotificacoesAtivas(false);
-      await AsyncStorage.setItem(CHAVE_NOTIFICACOES, 'false');
-      return;
-    }
-
-    try {
-      const permissaoAtual = await Notifications.getPermissionsAsync();
-      let concedida = permissaoAtual.granted;
-
-      if (!concedida) {
-        const resposta = await Notifications.requestPermissionsAsync();
-        concedida = resposta.granted;
-      }
-
-      if (!concedida) {
-        setNotificacoesAtivas(false);
-        await AsyncStorage.setItem(CHAVE_NOTIFICACOES, 'false');
-        setFeedbackDialog({
-          visivel: true,
-          titulo: 'Notificações desativadas',
-          mensagem:
-            'A permissão de notificações foi negada. Ative as notificações do PetVida nas configurações do aparelho para receber lembretes de vacinas.',
-          abrirConfig: true,
-        });
-        return;
-      }
-
-      setNotificacoesAtivas(true);
-      await AsyncStorage.setItem(CHAVE_NOTIFICACOES, 'true');
-    } catch {
-      setNotificacoesAtivas(false);
     }
   };
 
@@ -426,31 +374,6 @@ export default function ProfileScreen() {
               color="#94A3B8"
             />
           </TouchableOpacity>
-
-          <Divider style={styles.divider} />
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingIconBox}>
-              <MaterialCommunityIcons
-                name="bell-ring-outline"
-                size={20}
-                color="#0D9488"
-              />
-            </View>
-            <View style={styles.settingInfo}>
-              <Text variant="titleSmall" style={styles.settingTitle}>
-                Notificações de Vacinas
-              </Text>
-              <Text variant="bodySmall" style={styles.settingSubtitle}>
-                Lembretes de reforços e cuidados
-              </Text>
-            </View>
-            <Switch
-              value={notificacoesAtivas}
-              onValueChange={handleToggleNotificacoes}
-              color="#0D9488"
-            />
-          </View>
         </Surface>
 
         <TouchableOpacity

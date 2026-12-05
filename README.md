@@ -24,7 +24,7 @@ Aplicativo móvel multiplataforma (Android e iOS) desenvolvido em **React Native
 - **React Native Paper** (interface Material Design 3)
 - **Firebase** (`Authentication` e `Cloud Firestore`)
 - **Supabase Storage** (`@supabase/supabase-js` e `base64-arraybuffer`)
-- **Expo Location**, **React Native WebView (Leaflet)**, **Expo Image Picker**, **Expo File System**, **Expo Notifications** e **Expo Haptics**
+- **Expo Location**, **React Native WebView (Leaflet)**, **Expo Image Picker**, **Expo File System** e **Expo Haptics**
 - **date-fns** (cálculo de idades e status vacinal)
 
 ## Estrutura de Pastas
